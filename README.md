@@ -208,3 +208,106 @@ Output yang diharapkan:
 ```text
 ======================== 46 passed in 4.50s ========================
 ```
+
+---
+
+## 7. Tugas Kelompok 3 (TK-3): Data Analytics & Reproducibility Pipeline
+
+Pada tahap TK-3, analisis empiris diterapkan pada korpus rilis `tk2_v1` (1.491 unggahan) untuk menjawab tiga pertanyaan penelitian (RQ-1, RQ-2, RQ-3) melalui kombinasi *Descriptive Analytics*, *Topic Modeling (BERTopic)*, dan *Sentiment Analysis (Gemini Zero-Shot)*.
+
+### 7.1 Struktur Direktori Analitik (`scripts/tk3/`)
+
+```text
+scripts/tk3/
+├── generate_descriptive_charts.py     # Generator grafik & statistik keterlibatan temporal, leksikal, grup kueri
+├── predict_sentiment_gemini.py        # Pipeline inferensi sentimen zero-shot via Gemini API (batching & checkpointing)
+├── rq3_sentimen_per_topik.py          # Evaluasi model sentimen vs gold label manusia & tabulasi silang RQ-3
+│
+├── topic_modeling/                    # Modul End-to-End Pemodelan Topik (RQ-1 & RQ-2)
+│   ├── 01_prep.py                     # Ekstraksi korpus keresahan (text_topic) & luar negeri
+│   ├── 02_embed.py                    # Ekstraksi sentence embeddings multilingual MiniLM
+│   ├── 03_grid_bertopic.py            # Grid search hyperparameter BERTopic (32 kombinasi)
+│   ├── 04_stability.py                # Pengujian stabilitas model lintas 5 random seed (ARI & C_V)
+│   ├── 05_final_model.py              # Pemodelan final 20 topik, c-TF-IDF, & reduksi outlier
+│   ├── 06_abroad_grid.py              # Grid search KMeans k=4..12 untuk wacana luar negeri
+│   ├── 07_abroad_model.py             # Pemodelan 7 topik luar negeri & pemetaan jarak kosinus
+│   ├── 08_figures.py                  # Generator Gambar 1–3 paper topik riset (prevalensi & dinamika)
+│   ├── common.py                      # Utilitas evaluasi koherensi C_V, NPMI, dan diversitas topik
+│   ├── labels.py                      # Taksonomi nama resmi 20 topik keresahan & 7 topik luar negeri
+│   ├── requirements.txt               # Dependensi pustaka topic modeling
+│   └── README.md                      # Panduan teknis eksekusi topic modeling
+│
+└── anotasi/                           # Modul Protokol Anotasi Manual Manusia
+    ├── make_annotation_sheets.py      # Generator lembar kerja bertingkat (audit 150 & sentimen 300)
+    └── score_annotations.py           # Kalkulator Cohen's Kappa antaranotator & Wilson Score Interval 95% CI
+```
+
+### 7.2 Konfigurasi Utama & Hyperparameter Model
+* **Sentence Embeddings:** `paraphrase-multilingual-MiniLM-L12-v2` (384 dimensi, mean pooling).
+* **Dimensionality Reduction (UMAP):** `n_neighbors = 15`, `n_components = 5`, `min_dist = 0.0`, `metric = 'cosine'`, `random_state = 42`.
+* **Clustering Keresahan (HDBSCAN):** `min_cluster_size = 8`, `min_samples = 8`, `cluster_selection_epsilon = 0.0`.
+* **Reduksi Outlier:** Pengalihan outlier berbasis kemiripan kosinus terhadap sentroid klaster terdekat dengan ambang batas $\ge 0.5$ (menurunkan outlier dari 29,6% menjadi 5,0%).
+* **Clustering Wacana Luar Negeri (KMeans):** $k = 7$ klaster ($C_V = 0.392 \pm 0.004$).
+* **Model Sentimen:** Large Language Model *Google Gemini 3.1 Flash-Lite* via REST Interactions API (`temperature = 0.1`, skema luaran terstruktur JSON).
+
+### 7.3 Langkah Eksekusi Analisis (Step-by-Step Reproducibility)
+
+#### 1. Menghasilkan Analisis Deskriptif
+Menghitung sebaran temporal bulanan, kata & tagar dominan, serta metrik keterlibatan:
+```bash
+python3 scripts/tk3/generate_descriptive_charts.py
+```
+*Luaran:* Gambar grafik 300 DPI (`fig_descriptive_*.png`) dan tabel metrik keterlibatan (`tabel_engagement_stats.csv`).
+
+#### 2. Menjalankan Topic Modeling (RQ-1 & RQ-2)
+```bash
+# Masuk ke direktori topic modeling dan jalankan pipeline berurutan:
+cd scripts/tk3/topic_modeling
+python3 01_prep.py --corpus ../../../data/releases/tk2_v1/corpus.csv
+python3 02_embed.py
+python3 03_grid_bertopic.py
+python3 04_stability.py
+python3 05_final_model.py
+python3 06_abroad_grid.py
+python3 07_abroad_model.py
+python3 08_figures.py
+cd ../../../
+```
+
+#### 3. Menghasilkan Lembar Anotasi & Menghitung Kesepakatan Antaranotator
+```bash
+# Menghasilkan lembar kerja audit dan sentimen:
+python3 scripts/tk3/anotasi/make_annotation_sheets.py data/releases/tk2_v1/corpus.csv lembar/
+
+# Menghitung Cohen's Kappa & presisi audit:
+python3 scripts/tk3/anotasi/score_annotations.py audit lembar/audit_joshua.csv lembar/audit_salomo_40.csv
+python3 scripts/tk3/anotasi/score_annotations.py gold lembar/gold_sentimen_joshua.csv lembar/gold_sentimen_salomo.csv
+```
+
+#### 4. Menjalankan Klasifikasi Sentimen Gen AI
+Memastikan `GEMINI_API_KEY` terkonfigurasi pada berkas `.env`, lalu mengeksekusi inferensi ber-batch:
+```bash
+python3 scripts/tk3/predict_sentiment_gemini.py \
+  --prep data/releases/tk2_v1/preprocessed.csv \
+  --output data/releases/tk2_v1/prediksi.csv \
+  --model gemini-3.1-flash-lite
+```
+
+#### 5. Evaluasi Kinerja Sentimen & Tabulasi Silang (RQ-3)
+Mengevaluasi hasil prediksi terhadap 300 *gold label* manusia dan memetakan sebaran sentimen per topik/tema keresahan serta wacana luar negeri:
+```bash
+python3 scripts/tk3/rq3_sentimen_per_topik.py \
+  --prediksi data/releases/tk2_v1/prediksi.csv \
+  --gold lembar/gold_sentimen_gabungan.csv \
+  --out reports/hasil_rq3
+```
+*Metrik Evaluasi Empiris yang Dicapai:*
+* **Akurasi Global:** 79,9%
+* **Macro Average F1-Score:** 0,779
+* **F1-Score Sentimen Negatif:** 0,850 (Precision: 0,810; Recall: 0,895)
+* **F1-Score Sentimen Netral:** 0,759 (Precision: 0,875; Recall: 0,670)
+* **F1-Score Sentimen Positif:** 0,729 (Precision: 0,633; Recall: 0,861)
+
+### 7.4 Kepatuhan Etika dan Akses Data
+Sesuai dengan ketentuan layanan platform X dan pedoman privasi digital (Fiesler & Proferes, 2018), repositori publik ini **hanya mendistribusikan kode program, skrip evaluasi, konfigurasi model, dan laporan agregat tanpa menyertakan teks mentah atau pengenal akun pengguna**. Dataset lengkap untuk kepentingan audit reproduksibilitas akademik dapat diakses oleh staf pengajar pengampu mata kuliah atas permintaan terbatas.
+

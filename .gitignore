@@ -43,5 +43,18 @@ data/interim/*.csv
 !data/interim/manual_labels.csv
 data/interim/*.json
 data/processed/*.csv
-data/releases/tk2_v1/corpus.csv
-data/releases/tk2_v1/preprocessed.csv
+# TK-3: Data and outputs containing raw user texts & privacy compliance
+data/releases/
+scripts/tk3/topic_modeling/out/
+hasil_rq3/
+lembar/
+*.xlsx
+corpus.csv
+prediksi.csv
+prediksi_checkpoint.json
+gold_sentimen_*.csv
+audit_relevansi_*.csv
+audit_kunci_model_*.csv
+*.parquet
+*.npy
+

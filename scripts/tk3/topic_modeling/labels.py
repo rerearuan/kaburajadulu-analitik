@@ -1,0 +1,36 @@
+"""Draf label topik hasil membaca dokumen representatif (perlu diverifikasi anotator manusia)."""
+GRIEVANCE = {
+ -1: ("Outlier (tidak masuk topik mana pun)", "Lainnya"),
+ 0: ("Sulitnya melamar dan proses rekrutmen", "M1"),
+ 1: ("Tekanan ekonomi: pajak, harga, kurs, PHK", "M2"),
+ 2: ("Luapan frustrasi dan sindiran politik", "M2"),
+ 3: ("Pendidikan, ijazah, dan kesesuaian kualifikasi", "M4"),
+ 4: ("Nasib pekerja Indonesia: gaji dan kerja sampingan", "M2"),
+ 5: ("Janji lapangan kerja dan pilihan ke luar negeri", "M2"),
+ 6: ("Beban keluarga dan dampak program pemerintah", "M5"),
+ 7: ("Obrolan pengalaman kena PHK", "M3"),
+ 8: ("Diskriminasi batas usia dan penampilan", "M4"),
+ 9: ("Jaminan kehilangan pekerjaan dan hak pasca-PHK", "M3"),
+ 10: ("Catatan pribadi perjuangan mencari kerja", "M1"),
+ 11: ("Saran upgrade skill dan persiapan melamar", "M1"),
+ 12: ("Pencari kerja usia lanjut di job fair", "M4"),
+ 13: ("Data PHK massal dan upah minimum", "M2"),
+ 14: ("Efisiensi, ancaman PHK, dan pencairan BPJS", "M3"),
+ 15: ("Iklan lowongan (noise yang lolos penyaringan)", "Noise"),
+ 16: ("PHK dan krisis keluarga", "M5"),
+ 17: ("Resign paksa, paklaring, dan pesangon", "M3"),
+ 18: ("Kasus viral pencari kerja dan PHK media", "M3"),
+ 19: ("Doa dan dukungan sesama pencari kerja", "M1"),
+}
+THEMES = {"M1": "Proses mencari dan melamar kerja", "M2": "Ekonomi dan kebijakan negara",
+          "M3": "PHK dan hak pekerja", "M4": "Syarat rekrutmen: usia dan kualifikasi",
+          "M5": "Keluarga dan beban personal", "Noise": "Iklan lowongan (noise)", "Lainnya": "Outlier"}
+ABROAD = {
+ 0: "Tagar #KaburAjaDulu tanpa konteks dan berbagi loker",
+ 1: "Minat dan pertanyaan umum kerja ke luar negeri",
+ 2: "Gaji rendah dan mahalnya syarat kerja di dalam negeri",
+ 3: "#KaburAjaDulu sebagai ekspresi kekecewaan pada negara",
+ 4: "Celetukan sehari-hari tentang kerja di luar negeri",
+ 5: "Jepang dan pengalaman perantau",
+ 6: "Hitung-hitungan finansial: kurs, tabungan, modal",
+}
