@@ -45,11 +45,7 @@ def get_api_key(explicit_key=None):
         return os.environ.get("GEMINI_API_KEY")
     
     # Try reading from .env in current or parent dirs
-    candidate_paths = [
-        ".env",
-        "/Users/reginaaruan/Downloads/TK3_Kelompok/Rere/.env",
-        "/Users/reginaaruan/Documents/ANMEDSOS/.env"
-    ]
+    candidate_paths = [".env", "../.env", "../../.env"]
     for p in candidate_paths:
         if os.path.exists(p):
             with open(p) as f:
@@ -118,10 +114,10 @@ def call_gemini_batch(batch_items, api_key, model_name="gemini-3.1-flash-lite", 
 
 def main():
     parser = argparse.ArgumentParser(description="Klasifikasi Sentimen dengan Gemini API")
-    parser.add_argument("--input", default="/Users/reginaaruan/Downloads/TK3_Kelompok/Rere/corpus.csv", help="Path corpus.csv")
-    parser.add_argument("--prep", default="/Users/reginaaruan/Documents/ANMEDSOS/data/releases/tk2_v1/preprocessed.csv", help="Path preprocessed.csv")
-    parser.add_argument("--output", default="/Users/reginaaruan/Downloads/TK3_Kelompok/Rere/prediksi.csv", help="Path output prediksi.csv")
-    parser.add_argument("--checkpoint", default="/Users/reginaaruan/Downloads/TK3_Kelompok/Rere/prediksi_checkpoint.json", help="Path checkpoint")
+    parser.add_argument("--input", default="data/releases/tk2_v1/corpus.csv", help="Path corpus.csv")
+    parser.add_argument("--prep", default="data/releases/tk2_v1/preprocessed.csv", help="Path preprocessed.csv")
+    parser.add_argument("--output", default="outputs/prediksi.csv", help="Path output prediksi.csv")
+    parser.add_argument("--checkpoint", default="outputs/prediksi_checkpoint.json", help="Path checkpoint")
     parser.add_argument("--batch-size", type=int, default=25, help="Ukuran batch tweet per request")
     parser.add_argument("--model", default="gemini-3.1-flash-lite", help="Nama model Gemini")
     parser.add_argument("--api-key", default=None, help="API key")

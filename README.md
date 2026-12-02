@@ -2,7 +2,7 @@
 
 **Mata Kuliah:** CSIE604284 Analitika Media Sosial (Semester Gasal 2026/2027)  
 **Program Studi:** Sistem Informasi / Ilmu Komputer, Fakultas Ilmu Komputer, Universitas Indonesia  
-**Tim Peneliti (Authors):** Regina Meilani Aruan, Joshua Hans Vitho Soehendra, Anggun Sasmitha Dewi, Salomo Immanuel Putra  
+**Tim Peneliti (Authors):** Regina Meilani Aruan, Joshua Hans Vito Soehendra, Anggun Sasmitha Dewi, Salomo Immanuel Putra  
 **Repositori GitHub:** [rerearuan/kaburajadulu-analitik](https://github.com/rerearuan/kaburajadulu-analitik.git)  
 **Batasan Temporal:** 1 Januari 2026 – 25 Oktober 2026 (Zona Waktu: `Asia/Jakarta` / WIB)  
 **Cakupan Tanggal Riil Korpus Riset:** 1 Januari 2026 – 7 Oktober 2026 (WIB)  
@@ -255,15 +255,19 @@ scripts/tk3/
 #### 1. Menghasilkan Analisis Deskriptif
 Menghitung sebaran temporal bulanan, kata & tagar dominan, serta metrik keterlibatan:
 ```bash
-python3 scripts/tk3/generate_descriptive_charts.py
+python3 scripts/tk3/generate_descriptive_charts.py \
+  --input data/releases/tk2_v1/preprocessed.csv \
+  --outdir outputs/tk3_descriptive
 ```
 *Luaran:* Gambar grafik 300 DPI (`fig_descriptive_*.png`) dan tabel metrik keterlibatan (`tabel_engagement_stats.csv`).
 
 #### 2. Menjalankan Topic Modeling (RQ-1 & RQ-2)
 ```bash
-# Masuk ke direktori topic modeling dan jalankan pipeline berurutan:
+# Masuk ke direktori topic modeling, pasang dependensi, dan jalankan pipeline berurutan:
 cd scripts/tk3/topic_modeling
-python3 01_prep.py --corpus ../../../data/releases/tk2_v1/corpus.csv
+python3 -m pip install -r requirements.txt
+mkdir -p out
+python3 01_prep.py ../../../data/releases/tk2_v1/corpus.csv ../../.. out/docs.parquet
 python3 02_embed.py
 python3 03_grid_bertopic.py
 python3 04_stability.py
